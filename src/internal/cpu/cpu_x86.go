@@ -43,17 +43,18 @@ const (
 	cpuid_AVX             = 1 << 28
 
 	// "Extended Feature Flag" bits returned in EBX for CPUID EAX=0x7 ECX=0x0
-	cpuid_BMI1     = 1 << 3
-	cpuid_AVX2     = 1 << 5
-	cpuid_BMI2     = 1 << 8
-	cpuid_ERMS     = 1 << 9
-	cpuid_AVX512F  = 1 << 16
-	cpuid_AVX512DQ = 1 << 17
-	cpuid_ADX      = 1 << 19
-	cpuid_AVX512CD = 1 << 28
-	cpuid_SHA      = 1 << 29
-	cpuid_AVX512BW = 1 << 30
-	cpuid_AVX512VL = 1 << 31
+	cpuid_BMI1       = 1 << 3
+	cpuid_AVX2       = 1 << 5
+	cpuid_BMI2       = 1 << 8
+	cpuid_ERMS       = 1 << 9
+	cpuid_AVX512F    = 1 << 16
+	cpuid_AVX512DQ   = 1 << 17
+	cpuid_ADX        = 1 << 19
+	cpuid_AVX512IFMA = 1 << 21
+	cpuid_AVX512CD   = 1 << 28
+	cpuid_SHA        = 1 << 29
+	cpuid_AVX512BW   = 1 << 30
+	cpuid_AVX512VL   = 1 << 31
 
 	// "Extended Feature Flag" bits returned in ECX for CPUID EAX=0x7 ECX=0x0
 	cpuid_AVX512_VBMI      = 1 << 1
@@ -79,6 +80,7 @@ func doinit() {
 	options = []option{
 		{Name: "adx", Feature: &X86.HasADX},
 		{Name: "aes", Feature: &X86.HasAES},
+		{Name: "avx512ifma", Feature: &X86.HasAVX512IFMA},
 		{Name: "avx512vpclmulqdq", Feature: &X86.HasAVX512VPCLMULQDQ},
 		{Name: "erms", Feature: &X86.HasERMS},
 		{Name: "fsrm", Feature: &X86.HasFSRM},
@@ -139,6 +141,7 @@ func doinit() {
 			X86.HasAVX512DQ = false
 			X86.HasAVX512VL = false
 			X86.HasAVX512GFNI = false
+			X86.HasAVX512IFMA = false
 			X86.HasAVX512BITALG = false
 			X86.HasAVX512VPOPCNTDQ = false
 			X86.HasAVX512VBMI = false
@@ -229,6 +232,7 @@ func doinit() {
 		X86.HasAVX512DQ = isSet(ebx7, cpuid_AVX512DQ)
 		X86.HasAVX512VL = isSet(ebx7, cpuid_AVX512VL)
 		X86.HasAVX512GFNI = isSet(ecx7, cpuid_AVX512GFNI)
+		X86.HasAVX512IFMA = isSet(ebx7, cpuid_AVX512IFMA)
 		X86.HasAVX512BITALG = isSet(ecx7, cpuid_AVX512BITALG)
 		X86.HasAVX512VPOPCNTDQ = isSet(ecx7, cpuid_AVX512VPOPCNTDQ)
 		X86.HasAVX512VBMI = isSet(ecx7, cpuid_AVX512VBMI)
