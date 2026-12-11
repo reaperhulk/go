@@ -536,6 +536,7 @@ var depsRules = `
 	< crypto/internal/fips140/tls13
 	< crypto/internal/fips140/bigmod
 	< crypto/internal/fips140/nistec/fiat
+	< crypto/internal/fips140/nistec/deps
 	< crypto/internal/fips140/nistec
 	< crypto/internal/fips140/ecdh
 	< crypto/internal/fips140/ecdsa

@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"crypto/ecdh"
 	"crypto/ecdsa"
+	"crypto/internal/cryptotest"
 	"crypto/internal/cryptotest/wycheproof"
 	"crypto/x509"
 	"fmt"
@@ -40,29 +41,38 @@ func TestSecpECDHWycheproof(t *testing.T) {
 		var testdata wycheproof.EcdhEcpointTestSchemaV1Json
 		wycheproof.LoadVectorFile(t, file, &testdata)
 
-		for _, tg := range testdata.TestGroups {
-			if _, ok := curveToCurve[tg.Curve]; !ok {
-				continue
-			}
-			curve := curveToCurve[tg.Curve]
-			keySize := curveToKeySize[tg.Curve]
-
-			for _, tv := range tg.Tests {
-				testName := wycheproof.TestName(file, tv)
-				tv := ecdhWycheproofTV{
-					tcID:    tv.TcId,
-					comment: tv.Comment,
-					flags:   tv.Flags,
-					result:  tv.Result,
-					public:  tv.Public,
-					private: tv.Private,
-					shared:  tv.Shared,
+		run := func(t *testing.T) {
+			for _, tg := range testdata.TestGroups {
+				if _, ok := curveToCurve[tg.Curve]; !ok {
+					continue
 				}
-				t.Run(testName, func(t *testing.T) {
-					t.Parallel()
-					runECDHWycheproofTest(t, curve, keySize, flagsShouldPass, tv, curve.NewPublicKey)
-				})
+				curve := curveToCurve[tg.Curve]
+				keySize := curveToKeySize[tg.Curve]
+
+				for _, tv := range tg.Tests {
+					testName := wycheproof.TestName(file, tv)
+					tv := ecdhWycheproofTV{
+						tcID:    tv.TcId,
+						comment: tv.Comment,
+						flags:   tv.Flags,
+						result:  tv.Result,
+						public:  tv.Public,
+						private: tv.Private,
+						shared:  tv.Shared,
+					}
+					t.Run(testName, func(t *testing.T) {
+						t.Parallel()
+						runECDHWycheproofTest(t, curve, keySize, flagsShouldPass, tv, curve.NewPublicKey)
+					})
+				}
 			}
+		}
+		// P-384 and P-521 have an implementation for each set of CPU
+		// features in crypto/internal/fips140/nistec.
+		if file == "ecdh_secp256r1_ecpoint_test.json" {
+			run(t)
+		} else {
+			cryptotest.TestAllImplementations(t, "nistec", run)
 		}
 	}
 }

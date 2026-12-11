@@ -547,6 +547,9 @@ func (p *{{.P}}Point) ScalarBaseMult(scalar []byte) (*{{.P}}Point, error) {
 	if len(scalar) != {{.p}}ElementLength {
 		return nil, errors.New("invalid scalar length")
 	}
+	if {{.p}}ScalarBaseMultAsm(p, scalar) {
+		return p, nil
+	}
 	tables := p.generatorTable()
 
 	// This is also a scalar multiplication with a four-bit window like in

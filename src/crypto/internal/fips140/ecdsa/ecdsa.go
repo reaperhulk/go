@@ -58,6 +58,9 @@ type Curve[P Point[P]] struct {
 	ordInverse func(*[4]uint64)
 	N          *bigmod.Modulus
 	nMinus2    []byte
+	// verifyAsm, if not nil, reports whether a signature verifies, or false
+	// for the generic code to return the error (nistec.P384VerifyAsm).
+	verifyAsm func(pub, hash, r, s []byte) bool
 }
 
 // Point is a generic constraint for the [nistec] Point types.
@@ -120,8 +123,9 @@ func P384() *Curve[*nistec.P384Point] { return _P384() }
 
 var _P384 = sync.OnceValue(func() *Curve[*nistec.P384Point] {
 	c := &Curve[*nistec.P384Point]{
-		curve:    p384,
-		newPoint: nistec.NewP384Point,
+		curve:     p384,
+		newPoint:  nistec.NewP384Point,
+		verifyAsm: nistec.P384VerifyAsm,
 	}
 	precomputeParams(c, p384Order)
 	return c
@@ -139,8 +143,9 @@ func P521() *Curve[*nistec.P521Point] { return _P521() }
 
 var _P521 = sync.OnceValue(func() *Curve[*nistec.P521Point] {
 	c := &Curve[*nistec.P521Point]{
-		curve:    p521,
-		newPoint: nistec.NewP521Point,
+		curve:     p521,
+		newPoint:  nistec.NewP521Point,
+		verifyAsm: nistec.P521VerifyAsm,
 	}
 	precomputeParams(c, p521Order)
 	return c
@@ -474,6 +479,19 @@ func Verify[P Point[P]](c *Curve[P], pub *PublicKey, hash []byte, sig *Signature
 
 func verifyGeneric[P Point[P]](c *Curve[P], pub *PublicKey, hash []byte, sig *Signature) error {
 	// FIPS 186-5, Section 6.4.2
+
+	// P-384 and P-521 have verified assembly implementations of the whole
+	// verification on amd64 and arm64; if it fails, the code below returns
+	// the error.
+	//
+	// NOTE: a signature the verified code rejects is then verified again by
+	// the generic code, only to return its specific error, so an invalid
+	// signature costs both verifications (on P-384 about 9 times a valid
+	// one's). Returning a single "invalid signature" error here would avoid
+	// that, at the cost of the generic code's more specific errors.
+	if c.verifyAsm != nil && c.verifyAsm(pub.q, hash, sig.R, sig.S) {
+		return nil
+	}
 
 	Q, err := c.newPoint().SetBytes(pub.q)
 	if err != nil {

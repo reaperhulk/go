@@ -48,13 +48,17 @@ var (
 	S390XHasSHA3   = cpu.S390X.HasSHA3
 	S390XHasSHA512 = cpu.S390X.HasSHA512
 
-	X86HasAES       = cpu.X86.HasAES
-	X86HasADX       = cpu.X86.HasADX
-	X86HasAVX       = cpu.X86.HasAVX
-	X86HasAVX2      = cpu.X86.HasAVX2
-	X86HasBMI2      = cpu.X86.HasBMI2
-	X86HasPCLMULQDQ = cpu.X86.HasPCLMULQDQ
-	X86HasSHA       = cpu.X86.HasSHA
-	X86HasSSE41     = cpu.X86.HasSSE41
-	X86HasSSSE3     = cpu.X86.HasSSSE3
+	X86HasAES        = cpu.X86.HasAES
+	X86HasADX        = cpu.X86.HasADX
+	X86HasAVX        = cpu.X86.HasAVX
+	X86HasAVX2       = cpu.X86.HasAVX2
+	X86HasAVX512BW   = cpu.X86.HasAVX512BW
+	X86HasAVX512F    = cpu.X86.HasAVX512F
+	X86HasAVX512IFMA = cpu.X86.HasAVX512IFMA
+	X86HasAVX512VL   = cpu.X86.HasAVX512VL
+	X86HasBMI2       = cpu.X86.HasBMI2
+	X86HasPCLMULQDQ  = cpu.X86.HasPCLMULQDQ
+	X86HasSHA        = cpu.X86.HasSHA
+	X86HasSSE41      = cpu.X86.HasSSE41
+	X86HasSSSE3      = cpu.X86.HasSSSE3
 )

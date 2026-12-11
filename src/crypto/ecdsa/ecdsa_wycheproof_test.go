@@ -5,12 +5,14 @@ package ecdsa_test
 
 import (
 	"crypto/ecdsa"
+	"crypto/internal/cryptotest"
 	"crypto/internal/cryptotest/wycheproof"
 	_ "crypto/sha256"
 	_ "crypto/sha3"
 	_ "crypto/sha512"
 	"crypto/x509"
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -68,27 +70,36 @@ func TestECDSAWycheproof(t *testing.T) {
 		var testdata wycheproof.EcdsaVerifySchemaV1Json
 		wycheproof.LoadVectorFile(t, file, &testdata)
 
-		for tgIdx, tg := range testdata.TestGroups {
-			pubkey, err := parseSPKIPub(wycheproof.MustDecodeHex(tg.PublicKeyDer))
-			if err != nil {
-				t.Fatalf("test group %d invalid DER encoded public key: %v", tgIdx+1, err)
+		run := func(t *testing.T) {
+			for tgIdx, tg := range testdata.TestGroups {
+				pubkey, err := parseSPKIPub(wycheproof.MustDecodeHex(tg.PublicKeyDer))
+				if err != nil {
+					t.Fatalf("test group %d invalid DER encoded public key: %v", tgIdx+1, err)
+				}
+
+				h := wycheproof.ParseHash(tg.Sha)
+
+				for _, tv := range tg.Tests {
+					t.Run(wycheproof.TestName(file, tv), func(t *testing.T) {
+						t.Parallel()
+
+						h := h.New()
+						h.Write(wycheproof.MustDecodeHex(tv.Msg))
+						got := ecdsa.VerifyASN1(pubkey, h.Sum(nil), wycheproof.MustDecodeHex(tv.Sig))
+
+						if want := wycheproof.ShouldPass(t, tv.Result, tv.Flags, nil); got != want {
+							t.Errorf("VerifyASN1 wanted success: %t", want)
+						}
+					})
+				}
 			}
-
-			h := wycheproof.ParseHash(tg.Sha)
-
-			for _, tv := range tg.Tests {
-				t.Run(wycheproof.TestName(file, tv), func(t *testing.T) {
-					t.Parallel()
-
-					h := h.New()
-					h.Write(wycheproof.MustDecodeHex(tv.Msg))
-					got := ecdsa.VerifyASN1(pubkey, h.Sum(nil), wycheproof.MustDecodeHex(tv.Sig))
-
-					if want := wycheproof.ShouldPass(t, tv.Result, tv.Flags, nil); got != want {
-						t.Errorf("VerifyASN1 wanted success: %t", want)
-					}
-				})
-			}
+		}
+		// P-384 and P-521 have an implementation for each set of CPU
+		// features in crypto/internal/fips140/nistec.
+		if strings.HasPrefix(file, "ecdsa_secp384r1_") || strings.HasPrefix(file, "ecdsa_secp521r1_") {
+			cryptotest.TestAllImplementations(t, "nistec", run)
+		} else {
+			run(t)
 		}
 	}
 }

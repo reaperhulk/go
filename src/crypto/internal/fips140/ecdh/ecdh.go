@@ -57,6 +57,12 @@ type Curve[P Point[P]] struct {
 	curve    curveID
 	newPoint func() P
 	N        []byte
+	// ecdhAsm, if not nil, computes the shared secret, or returns an error
+	// for the generic code to compute it (nistec.P384ECDHAsm).
+	ecdhAsm func(d, peer []byte) ([]byte, error)
+	// publicKeyAsm, if not nil, returns the encoding of d * G, or false for
+	// the generic code to compute it (nistec.P384PublicKeyAsm).
+	publicKeyAsm func(d []byte) ([]byte, bool)
 }
 
 // Point is a generic constraint for the [nistec] Point types.
@@ -100,9 +106,11 @@ var p256Order = []byte{
 
 func P384() *Curve[*nistec.P384Point] {
 	return &Curve[*nistec.P384Point]{
-		curve:    p384,
-		newPoint: nistec.NewP384Point,
-		N:        p384Order,
+		curve:        p384,
+		newPoint:     nistec.NewP384Point,
+		N:            p384Order,
+		ecdhAsm:      nistec.P384ECDHAsm,
+		publicKeyAsm: nistec.P384PublicKeyAsm,
 	}
 }
 
@@ -117,9 +125,11 @@ var p384Order = []byte{
 
 func P521() *Curve[*nistec.P521Point] {
 	return &Curve[*nistec.P521Point]{
-		curve:    p521,
-		newPoint: nistec.NewP521Point,
-		N:        p521Order,
+		curve:        p521,
+		newPoint:     nistec.NewP521Point,
+		N:            p521Order,
+		ecdhAsm:      nistec.P521ECDHAsm,
+		publicKeyAsm: nistec.P521PublicKeyAsm,
 	}
 }
 
@@ -172,11 +182,7 @@ func GenerateKey[P Point[P]](c *Curve[P], rand io.Reader) (*PrivateKey, error) {
 		// consistent [...], even if the underlying standard does not require a
 		// PCT". So we do it. And make ECDH nearly 50% slower (only) in FIPS mode.
 		fips140.PCT("ECDH PCT", func() error {
-			p1, err := c.newPoint().ScalarBaseMult(privateKey.d)
-			if err != nil {
-				return err
-			}
-			if !bytes.Equal(p1.Bytes(), privateKey.pub.q) {
+			if !bytes.Equal(publicKey(c, privateKey.d), privateKey.pub.q) {
 				return errors.New("crypto/ecdh: public key does not match private key")
 			}
 			return nil
@@ -196,14 +202,7 @@ func NewPrivateKey[P Point[P]](c *Curve[P], key []byte) (*PrivateKey, error) {
 		return nil, errors.New("crypto/ecdh: invalid private key")
 	}
 
-	p, err := c.newPoint().ScalarBaseMult(key)
-	if err != nil {
-		// This is unreachable because the only error condition of
-		// ScalarBaseMult is if the input is not the right size.
-		panic("crypto/ecdh: internal error: nistec ScalarBaseMult failed for a fixed-size input")
-	}
-
-	publicKey := p.Bytes()
+	publicKey := publicKey(c, key)
 	if len(publicKey) == 1 {
 		// The encoding of the identity is a single 0x00 byte. This is
 		// unreachable because the only scalar that generates the identity is
@@ -213,6 +212,25 @@ func NewPrivateKey[P Point[P]](c *Curve[P], key []byte) (*PrivateKey, error) {
 
 	k := &PrivateKey{d: bytes.Clone(key), pub: PublicKey{curve: c.curve, q: publicKey}}
 	return k, nil
+}
+
+// publicKey returns the uncompressed encoding of key * G, for a key of the
+// curve's length. P-384 and P-521 have verified assembly implementations on
+// amd64 and arm64 that encode the point as they compute it; the generic code
+// computes the point and then encodes it.
+func publicKey[P Point[P]](c *Curve[P], key []byte) []byte {
+	if c.publicKeyAsm != nil {
+		if q, ok := c.publicKeyAsm(key); ok {
+			return q
+		}
+	}
+	p, err := c.newPoint().ScalarBaseMult(key)
+	if err != nil {
+		// This is unreachable because the only error condition of
+		// ScalarBaseMult is if the input is not the right size.
+		panic("crypto/ecdh: internal error: nistec ScalarBaseMult failed for a fixed-size input")
+	}
+	return p.Bytes()
 }
 
 func NewPublicKey[P Point[P]](c *Curve[P], key []byte) (*PublicKey, error) {
@@ -252,6 +270,15 @@ func ecdh[P Point[P]](c *Curve[P], k *PrivateKey, peer *PublicKey) ([]byte, erro
 	// Per Section 5.6.2.3.4, Step 1, reject the identity element (0x00).
 	if len(k.pub.q) == 1 {
 		return nil, errors.New("crypto/ecdh: public key is the identity element")
+	}
+
+	// P-384 and P-521 have verified assembly implementations of the whole
+	// computation below on amd64 and arm64; if they reject the inputs, the
+	// generic code returns the error.
+	if c.ecdhAsm != nil {
+		if z, err := c.ecdhAsm(k.d, peer.q); err == nil {
+			return z, nil
+		}
 	}
 
 	// SetBytes checks that (x, y) are reduced modulo p, and that they are on

@@ -48,11 +48,20 @@ func testAllCurves(t *testing.T, f func(*testing.T, elliptic.Curve)) {
 	}
 	for _, test := range tests {
 		curve := test.curve
-		cryptotest.TestAllImplementations(t, "ecdsa", func(t *testing.T) {
+		run := func(t *testing.T) {
 			t.Run(test.name, func(t *testing.T) {
 				t.Parallel()
 				f(t, curve)
 			})
+		}
+		cryptotest.TestAllImplementations(t, "ecdsa", func(t *testing.T) {
+			// P-384 and P-521 also have an implementation for each set of
+			// CPU features in crypto/internal/fips140/nistec.
+			if curve == elliptic.P384() || curve == elliptic.P521() {
+				cryptotest.TestAllImplementations(t, "nistec", run)
+			} else {
+				run(t)
+			}
 		})
 	}
 }

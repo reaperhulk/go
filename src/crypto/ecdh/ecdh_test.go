@@ -349,8 +349,12 @@ func TestKeys(t *testing.T) {
 
 func testAllCurves(t *testing.T, f func(t *testing.T, curve ecdh.Curve)) {
 	t.Run("P256", func(t *testing.T) { f(t, ecdh.P256()) })
-	t.Run("P384", func(t *testing.T) { f(t, ecdh.P384()) })
-	t.Run("P521", func(t *testing.T) { f(t, ecdh.P521()) })
+	t.Run("P384", func(t *testing.T) {
+		cryptotest.TestAllImplementations(t, "nistec", func(t *testing.T) { f(t, ecdh.P384()) })
+	})
+	t.Run("P521", func(t *testing.T) {
+		cryptotest.TestAllImplementations(t, "nistec", func(t *testing.T) { f(t, ecdh.P521()) })
+	})
 	t.Run("X25519", func(t *testing.T) { f(t, ecdh.X25519()) })
 }
 
