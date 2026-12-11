@@ -34,7 +34,7 @@ func testRandomPoint[P Point[P]](t *testing.T, c *Curve[P]) {
 		t.Fatal(err)
 	} else if k.IsZero() == 1 {
 		t.Error("k is zero")
-	} else if p.Bytes()[0] != 4 {
+	} else if p[0] != 4 {
 		t.Error("p is infinity")
 	}
 	if loopCount == 0 {
@@ -51,7 +51,7 @@ func testRandomPoint[P Point[P]](t *testing.T, c *Curve[P]) {
 		t.Fatal(err)
 	} else if k.IsZero() == 1 {
 		t.Error("k is zero")
-	} else if p.Bytes()[0] != 4 {
+	} else if p[0] != 4 {
 		t.Error("p is infinity")
 	}
 	if loopCount == 0 {
@@ -73,7 +73,7 @@ func testRandomPoint[P Point[P]](t *testing.T, c *Curve[P]) {
 		t.Fatal(err)
 	} else if k.IsZero() == 1 {
 		t.Error("k is zero")
-	} else if p.Bytes()[0] != 4 {
+	} else if p[0] != 4 {
 		t.Error("p is infinity")
 	}
 	if loopCount > 0 {

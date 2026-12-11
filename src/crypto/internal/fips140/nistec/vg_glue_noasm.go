@@ -27,7 +27,7 @@ func P384ECDHAsm(d, peer []byte) ([]byte, error) { return nil, errNoAsm }
 func P521ECDHAsm(d, peer []byte) ([]byte, error) { return nil, errNoAsm }
 
 // P384VerifyAsm has no implementation here: see vg_glue.go.
-func P384VerifyAsm(pub, hash, r, s []byte) bool { return false }
+func P384VerifyAsm(pub, hash, r, s []byte) (valid, ok bool) { return false, false }
 
 // P521VerifyAsm has no implementation here: see vg_glue.go.
-func P521VerifyAsm(pub, hash, r, s []byte) bool { return false }
+func P521VerifyAsm(pub, hash, r, s []byte) (valid, ok bool) { return false, false }

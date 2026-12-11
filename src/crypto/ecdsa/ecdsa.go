@@ -247,22 +247,31 @@ func bigIntEqual(a, b *big.Int) bool {
 func ParseRawPrivateKey(curve elliptic.Curve, data []byte) (*PrivateKey, error) {
 	switch curve {
 	case elliptic.P224():
-		return parseRawPrivateKey(ecdsa.P224(), nistec.NewP224Point, curve, data)
+		return parseRawPrivateKey(ecdsa.P224(), nistec.NewP224Point, nil, curve, data)
 	case elliptic.P256():
-		return parseRawPrivateKey(ecdsa.P256(), nistec.NewP256Point, curve, data)
+		return parseRawPrivateKey(ecdsa.P256(), nistec.NewP256Point, nil, curve, data)
 	case elliptic.P384():
-		return parseRawPrivateKey(ecdsa.P384(), nistec.NewP384Point, curve, data)
+		return parseRawPrivateKey(ecdsa.P384(), nistec.NewP384Point, nistec.P384PublicKeyAsm, curve, data)
 	case elliptic.P521():
-		return parseRawPrivateKey(ecdsa.P521(), nistec.NewP521Point, curve, data)
+		return parseRawPrivateKey(ecdsa.P521(), nistec.NewP521Point, nistec.P521PublicKeyAsm, curve, data)
 	default:
 		return nil, errors.New("ecdsa: curve not supported by ParseRawPrivateKey")
 	}
 }
 
-func parseRawPrivateKey[P ecdsa.Point[P]](c *ecdsa.Curve[P], newPoint func() P, curve elliptic.Curve, data []byte) (*PrivateKey, error) {
+// parseRawPrivateKey computes the public key of data with publicKeyAsm, if
+// not nil, which returns its encoding or false for the generic code to compute
+// it (nistec.P384PublicKeyAsm), and otherwise with newPoint.
+func parseRawPrivateKey[P ecdsa.Point[P]](c *ecdsa.Curve[P], newPoint func() P, publicKeyAsm func([]byte) ([]byte, bool), curve elliptic.Curve, data []byte) (*PrivateKey, error) {
 	var k *ecdsa.PrivateKey
 	var err error
 	subtle.WithDataIndependentTiming(func() {
+		if publicKeyAsm != nil {
+			if q, ok := publicKeyAsm(data); ok {
+				k, err = ecdsa.NewPrivateKey(c, data, q)
+				return
+			}
+		}
 		var q P
 		q, err = newPoint().ScalarBaseMult(data)
 		if err != nil {

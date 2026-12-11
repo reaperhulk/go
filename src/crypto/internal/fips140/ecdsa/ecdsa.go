@@ -58,9 +58,13 @@ type Curve[P Point[P]] struct {
 	ordInverse func(*[4]uint64)
 	N          *bigmod.Modulus
 	nMinus2    []byte
-	// verifyAsm, if not nil, reports whether a signature verifies, or false
-	// for the generic code to return the error (nistec.P384VerifyAsm).
-	verifyAsm func(pub, hash, r, s []byte) bool
+	// verifyAsm, if not nil, reports whether a signature verifies, and ok,
+	// whether it ran: if not, the generic code verifies it
+	// (nistec.P384VerifyAsm).
+	verifyAsm func(pub, hash, r, s []byte) (valid, ok bool)
+	// publicKeyAsm, if not nil, returns the uncompressed encoding of d * G,
+	// or false for the generic code to compute it (nistec.P384PublicKeyAsm).
+	publicKeyAsm func(d []byte) ([]byte, bool)
 }
 
 // Point is a generic constraint for the [nistec] Point types.
@@ -123,9 +127,10 @@ func P384() *Curve[*nistec.P384Point] { return _P384() }
 
 var _P384 = sync.OnceValue(func() *Curve[*nistec.P384Point] {
 	c := &Curve[*nistec.P384Point]{
-		curve:     p384,
-		newPoint:  nistec.NewP384Point,
-		verifyAsm: nistec.P384VerifyAsm,
+		curve:        p384,
+		newPoint:     nistec.NewP384Point,
+		verifyAsm:    nistec.P384VerifyAsm,
+		publicKeyAsm: nistec.P384PublicKeyAsm,
 	}
 	precomputeParams(c, p384Order)
 	return c
@@ -143,9 +148,10 @@ func P521() *Curve[*nistec.P521Point] { return _P521() }
 
 var _P521 = sync.OnceValue(func() *Curve[*nistec.P521Point] {
 	c := &Curve[*nistec.P521Point]{
-		curve:     p521,
-		newPoint:  nistec.NewP521Point,
-		verifyAsm: nistec.P521VerifyAsm,
+		curve:        p521,
+		newPoint:     nistec.NewP521Point,
+		verifyAsm:    nistec.P521VerifyAsm,
+		publicKeyAsm: nistec.P521PublicKeyAsm,
 	}
 	precomputeParams(c, p521Order)
 	return c
@@ -216,7 +222,7 @@ func GenerateKey[P Point[P]](c *Curve[P], rand io.Reader) (*PrivateKey, error) {
 	priv := &PrivateKey{
 		pub: PublicKey{
 			curve: c.curve,
-			q:     Q.Bytes(),
+			q:     Q,
 		},
 		d: k.Bytes(c.N),
 	}
@@ -224,17 +230,18 @@ func GenerateKey[P Point[P]](c *Curve[P], rand io.Reader) (*PrivateKey, error) {
 	return priv, nil
 }
 
-// randomPoint returns a random scalar and the corresponding point using a
+// randomPoint returns a random scalar and the uncompressed encoding of the
+// corresponding point using a
 // procedure equivalent to FIPS 186-5, Appendix A.2.2 (ECDSA Key Pair Generation
 // by Rejection Sampling) and to Appendix A.3.2 (Per-Message Secret Number
 // Generation of Private Keys by Rejection Sampling) or Appendix A.3.3
 // (Per-Message Secret Number Generation for Deterministic ECDSA) followed by
 // Step 5 of Section 6.4.1.
-func randomPoint[P Point[P]](c *Curve[P], generate func([]byte) error) (k *bigmod.Nat, p P, err error) {
+func randomPoint[P Point[P]](c *Curve[P], generate func([]byte) error) (k *bigmod.Nat, p []byte, err error) {
 	for {
 		b := make([]byte, c.N.Size())
 		if err := generate(b); err != nil {
-			return nil, p, err
+			return nil, nil, err
 		}
 
 		// Take only the leftmost bits of the generated random value. This is
@@ -261,7 +268,7 @@ func randomPoint[P Point[P]](c *Curve[P], generate func([]byte) error) (k *bigmo
 		// negative, this is strictly equivalent. None of this matters anyway
 		// because the chance of selecting zero is cryptographically negligible.
 		if k, err := bigmod.NewNat().SetBytes(b, c.N); err == nil && k.IsZero() == 0 {
-			p, err := c.newPoint().ScalarBaseMult(k.Bytes(c.N))
+			p, err := scalarBaseMultBytes(c, k.Bytes(c.N))
 			return k, p, err
 		}
 
@@ -269,6 +276,23 @@ func randomPoint[P Point[P]](c *Curve[P], generate func([]byte) error) (k *bigmo
 			testingOnlyRejectionSamplingLooped()
 		}
 	}
+}
+
+// scalarBaseMultBytes returns the uncompressed encoding of k * G, for k in
+// [1, n-1]. P-384 and P-521 have verified assembly implementations on amd64
+// and arm64 that encode the point as they compute it; the generic code
+// computes the point and then encodes it.
+func scalarBaseMultBytes[P Point[P]](c *Curve[P], k []byte) ([]byte, error) {
+	if c.publicKeyAsm != nil {
+		if q, ok := c.publicKeyAsm(k); ok {
+			return q, nil
+		}
+	}
+	p, err := c.newPoint().ScalarBaseMult(k)
+	if err != nil {
+		return nil, err
+	}
+	return p.Bytes(), nil
 }
 
 // testingOnlyRejectionSamplingLooped is called when rejection sampling in
@@ -369,10 +393,8 @@ func signGeneric[P Point[P]](c *Curve[P], priv *PrivateKey, drbg *hmacDRBG, hash
 	kInv := bigmod.NewNat()
 	inverse(c, kInv, k)
 
-	Rx, err := R.BytesX()
-	if err != nil {
-		return nil, err
-	}
+	// R is not the point at infinity, since k is in [1, n-1].
+	Rx := R[1 : 1+(len(R)-1)/2]
 	r, err := bigmod.NewNat().SetOverflowingBytes(Rx, c.N)
 	if err != nil {
 		return nil, err
@@ -481,16 +503,16 @@ func verifyGeneric[P Point[P]](c *Curve[P], pub *PublicKey, hash []byte, sig *Si
 	// FIPS 186-5, Section 6.4.2
 
 	// P-384 and P-521 have verified assembly implementations of the whole
-	// verification on amd64 and arm64; if it fails, the code below returns
-	// the error.
-	//
-	// NOTE: a signature the verified code rejects is then verified again by
-	// the generic code, only to return its specific error, so an invalid
-	// signature costs both verifications (on P-384 about 9 times a valid
-	// one's). Returning a single "invalid signature" error here would avoid
-	// that, at the cost of the generic code's more specific errors.
-	if c.verifyAsm != nil && c.verifyAsm(pub.q, hash, sig.R, sig.S) {
-		return nil
+	// verification below on amd64 and arm64, which check the public key, r,
+	// s and the hash as it does, so a signature they reject would fail below
+	// too.
+	if c.verifyAsm != nil {
+		if valid, ok := c.verifyAsm(pub.q, hash, sig.R, sig.S); ok {
+			if !valid {
+				return errors.New("ecdsa: signature did not verify")
+			}
+			return nil
+		}
 	}
 
 	Q, err := c.newPoint().SetBytes(pub.q)

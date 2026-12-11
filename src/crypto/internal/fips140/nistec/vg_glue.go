@@ -142,29 +142,29 @@ func P521ECDHAsm(d, peer []byte) ([]byte, error) {
 }
 
 // P384VerifyAsm reports whether the ECDSA signature (r, s) of hash verifies
-// with the uncompressed P-384 public key pub (FIPS 186-5 §6.4.2), with
-// hash truncated as in bits2int. It returns false, and the caller then uses
-// the generic code, if it has no implementation or the signature does not
-// verify.
-func P384VerifyAsm(pub, hash, r, s []byte) bool {
+// with the uncompressed P-384 public key pub (FIPS 186-5 §6.4.2), with hash
+// truncated as in bits2int, rejecting an invalid public key and r or s not in
+// [1, n-1] as the generic code does; and ok, whether it ran. If ok is false,
+// the caller uses the generic code.
+func P384VerifyAsm(pub, hash, r, s []byte) (valid, ok bool) {
 	if len(pub) != 1+2*p384ElementLength || len(r) > p384ElementLength || len(s) > p384ElementLength {
-		return false
+		return false, false
 	}
 	var sig [2 * p384ElementLength]byte
 	copy(sig[p384ElementLength-len(r):p384ElementLength], r)
 	copy(sig[2*p384ElementLength-len(s):], s)
 	var scratch [1024]uint64
-	return ECDSAP384VerifyAuto((*[1 + 2*p384ElementLength]byte)(pub), hash, &sig, &scratch) == 1
+	return ECDSAP384VerifyAuto((*[1 + 2*p384ElementLength]byte)(pub), hash, &sig, &scratch) == 1, true
 }
 
 // P521VerifyAsm is P384VerifyAsm for P-521.
-func P521VerifyAsm(pub, hash, r, s []byte) bool {
+func P521VerifyAsm(pub, hash, r, s []byte) (valid, ok bool) {
 	if len(pub) != 1+2*p521ElementLength || len(r) > p521ElementLength || len(s) > p521ElementLength {
-		return false
+		return false, false
 	}
 	var sig [2 * p521ElementLength]byte
 	copy(sig[p521ElementLength-len(r):p521ElementLength], r)
 	copy(sig[2*p521ElementLength-len(s):], s)
 	var scratch [2048]uint64
-	return ECDSAP521VerifyAuto((*[1 + 2*p521ElementLength]byte)(pub), hash, &sig, &scratch) == 1
+	return ECDSAP521VerifyAuto((*[1 + 2*p521ElementLength]byte)(pub), hash, &sig, &scratch) == 1, true
 }

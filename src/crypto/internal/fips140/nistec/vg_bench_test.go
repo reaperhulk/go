@@ -28,7 +28,7 @@ func BenchmarkVG(b *testing.B) {
 		ecdh  ecdh.Curve
 		base  func(d []byte)
 		dh    func(d, peer []byte) ([]byte, error)
-		ver   func(pub, hash, r, s []byte) bool
+		ver   func(pub, hash, r, s []byte) (bool, bool)
 	}{
 		{"P384", 48, elliptic.P384(), ecdh.P384(),
 			func(d []byte) { nistec.NewP384Point().ScalarBaseMult(d) },
@@ -78,7 +78,7 @@ func BenchmarkVG(b *testing.B) {
 		rb, sb := r.FillBytes(make([]byte, c.size)), s.FillBytes(make([]byte, c.size))
 		b.Run("Verify/"+c.name, func(b *testing.B) {
 			for b.Loop() {
-				if !c.ver(pub, hash, rb, sb) {
+				if valid, _ := c.ver(pub, hash, rb, sb); !valid {
 					b.Fatal("did not verify")
 				}
 			}
