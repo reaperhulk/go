@@ -529,6 +529,7 @@ var depsRules = `
 	< crypto/internal/fips140/drbg
 	< crypto/internal/fips140/aes/gcm
 	< crypto/internal/fips140/hkdf
+	< crypto/internal/fips140/vg/deps
 	< crypto/internal/fips140/mlkem
 	< crypto/internal/fips140/mldsa
 	< crypto/internal/fips140/ssh
@@ -536,7 +537,6 @@ var depsRules = `
 	< crypto/internal/fips140/tls13
 	< crypto/internal/fips140/bigmod
 	< crypto/internal/fips140/nistec/fiat
-	< crypto/internal/fips140/nistec/deps
 	< crypto/internal/fips140/nistec
 	< crypto/internal/fips140/ecdh
 	< crypto/internal/fips140/ecdsa

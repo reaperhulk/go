@@ -45997,7 +45997,7 @@ L23:
 	WORD $0xa9421b65	// ldp x5, x6, [x27, #32]
 	WORD $0xa9432367	// ldp x7, x8, [x27, #48]
 	WORD $0xf9402369	// ldr x9, [x27, #64]
-	WORD $0x9114401b	// add x27, x0, #1296
+	WORD $0x9106c01b	// add x27, x0, #432
 	BL vg_p521_mul58_select<>(SB)
 	WORD $0x910c601b	// add x27, x0, #792
 	WORD $0xa9402f6a	// ldp x10, x11, [x27, #0]
@@ -46011,7 +46011,7 @@ L23:
 	WORD $0xa9421b65	// ldp x5, x6, [x27, #32]
 	WORD $0xa9432367	// ldp x7, x8, [x27, #48]
 	WORD $0xf9402369	// ldr x9, [x27, #64]
-	WORD $0x9115601b	// add x27, x0, #1368
+	WORD $0x9107e01b	// add x27, x0, #504
 	BL vg_p521_mul58_select<>(SB)
 	WORD $0x910c601b	// add x27, x0, #792
 	WORD $0xa9402f6a	// ldp x10, x11, [x27, #0]
@@ -46116,7 +46116,7 @@ L23:
 	WORD $0xf940d410	// ldr x16, [x0, #424]
 	WORD $0x8b170129	// add x9, x9, x23
 	WORD $0xcb100129	// sub x9, x9, x16
-	WORD $0x9112001b	// add x27, x0, #1152
+	WORD $0x9104801b	// add x27, x0, #288
 	BL vg_p521_sqr58_add<>(SB)
 	WORD $0x910b401b	// add x27, x0, #720
 	WORD $0xa9400b61	// ldp x1, x2, [x27, #0]
@@ -46156,31 +46156,31 @@ L23:
 	WORD $0xf2e1fff6	// movk x22, #4095, lsl #48
 	WORD $0x92800077	// movn x23, #3, lsl #0
 	WORD $0xf2e1fff7	// movk x23, #4095, lsl #48
-	WORD $0xf9424010	// ldr x16, [x0, #1152]
+	WORD $0xf9409010	// ldr x16, [x0, #288]
 	WORD $0x8b16014a	// add x10, x10, x22
 	WORD $0xcb10014a	// sub x10, x10, x16
-	WORD $0xf9424410	// ldr x16, [x0, #1160]
+	WORD $0xf9409410	// ldr x16, [x0, #296]
 	WORD $0x8b17016b	// add x11, x11, x23
 	WORD $0xcb10016b	// sub x11, x11, x16
-	WORD $0xf9424810	// ldr x16, [x0, #1168]
+	WORD $0xf9409810	// ldr x16, [x0, #304]
 	WORD $0x8b17018c	// add x12, x12, x23
 	WORD $0xcb10018c	// sub x12, x12, x16
-	WORD $0xf9424c10	// ldr x16, [x0, #1176]
+	WORD $0xf9409c10	// ldr x16, [x0, #312]
 	WORD $0x8b1701ad	// add x13, x13, x23
 	WORD $0xcb1001ad	// sub x13, x13, x16
-	WORD $0xf9425010	// ldr x16, [x0, #1184]
+	WORD $0xf940a010	// ldr x16, [x0, #320]
 	WORD $0x8b1701ce	// add x14, x14, x23
 	WORD $0xcb1001ce	// sub x14, x14, x16
-	WORD $0xf9425410	// ldr x16, [x0, #1192]
+	WORD $0xf940a410	// ldr x16, [x0, #328]
 	WORD $0x8b1701ef	// add x15, x15, x23
 	WORD $0xcb1001ef	// sub x15, x15, x16
-	WORD $0xf9425810	// ldr x16, [x0, #1200]
+	WORD $0xf940a810	// ldr x16, [x0, #336]
 	WORD $0x8b170273	// add x19, x19, x23
 	WORD $0xcb100273	// sub x19, x19, x16
-	WORD $0xf9425c10	// ldr x16, [x0, #1208]
+	WORD $0xf940ac10	// ldr x16, [x0, #344]
 	WORD $0x8b170294	// add x20, x20, x23
 	WORD $0xcb100294	// sub x20, x20, x16
-	WORD $0xf9426010	// ldr x16, [x0, #1216]
+	WORD $0xf940b010	// ldr x16, [x0, #352]
 	WORD $0x8b1702b5	// add x21, x21, x23
 	WORD $0xcb1002b5	// sub x21, x21, x16
 	WORD $0x910a201b	// add x27, x0, #648
@@ -46220,46 +46220,8 @@ L23:
 	WORD $0xf940d410	// ldr x16, [x0, #424]
 	WORD $0x8b170129	// add x9, x9, x23
 	WORD $0xcb100129	// sub x9, x9, x16
-	WORD $0x9113201b	// add x27, x0, #1224
+	WORD $0x9105a01b	// add x27, x0, #360
 	BL vg_p521_mul58_add<>(SB)
-	WORD $0x91048010	// add x16, x0, #288
-	WORD $0x91120011	// add x17, x0, #1152
-	WORD $0x3dc00235	// ldr q21, [x17, #0]
-	WORD $0x3d800215	// str q21, [x16, #0]
-	WORD $0x3dc00635	// ldr q21, [x17, #16]
-	WORD $0x3d800615	// str q21, [x16, #16]
-	WORD $0x3dc00a35	// ldr q21, [x17, #32]
-	WORD $0x3d800a15	// str q21, [x16, #32]
-	WORD $0x3dc00e35	// ldr q21, [x17, #48]
-	WORD $0x3d800e15	// str q21, [x16, #48]
-	WORD $0x3dc01235	// ldr q21, [x17, #64]
-	WORD $0x3d801215	// str q21, [x16, #64]
-	WORD $0x3dc01635	// ldr q21, [x17, #80]
-	WORD $0x3d801615	// str q21, [x16, #80]
-	WORD $0x3dc01a35	// ldr q21, [x17, #96]
-	WORD $0x3d801a15	// str q21, [x16, #96]
-	WORD $0x3dc01e35	// ldr q21, [x17, #112]
-	WORD $0x3d801e15	// str q21, [x16, #112]
-	WORD $0x3dc02235	// ldr q21, [x17, #128]
-	WORD $0x3d802215	// str q21, [x16, #128]
-	WORD $0x3dc02635	// ldr q21, [x17, #144]
-	WORD $0x3d802615	// str q21, [x16, #144]
-	WORD $0x3dc02a35	// ldr q21, [x17, #160]
-	WORD $0x3d802a15	// str q21, [x16, #160]
-	WORD $0x3dc02e35	// ldr q21, [x17, #176]
-	WORD $0x3d802e15	// str q21, [x16, #176]
-	WORD $0x3dc03235	// ldr q21, [x17, #192]
-	WORD $0x3d803215	// str q21, [x16, #192]
-	WORD $0x3dc03635	// ldr q21, [x17, #208]
-	WORD $0x3d803615	// str q21, [x16, #208]
-	WORD $0x3dc03a35	// ldr q21, [x17, #224]
-	WORD $0x3d803a15	// str q21, [x16, #224]
-	WORD $0x3dc03e35	// ldr q21, [x17, #240]
-	WORD $0x3d803e15	// str q21, [x16, #240]
-	WORD $0x3dc04235	// ldr q21, [x17, #256]
-	WORD $0x3d804215	// str q21, [x16, #256]
-	WORD $0x3dc04635	// ldr q21, [x17, #272]
-	WORD $0x3d804615	// str q21, [x16, #272]
 	WORD $0x910ea010	// add x16, x0, #936
 	WORD $0x3d800200	// str q0, [x16, #0]
 	WORD $0x3d800601	// str q1, [x16, #16]
