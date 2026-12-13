@@ -2758,6 +2758,7 @@ TEXT vg_mldsa44_keygen_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa65_keygen_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -2838,6 +2839,7 @@ TEXT vg_mldsa65_keygen_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa87_keygen_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -2918,6 +2920,7 @@ TEXT vg_mldsa87_keygen_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa44_keygen_avx2<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -3418,6 +3421,7 @@ TEXT vg_mldsa44_pk_tr_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa65_pk_tr_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -3525,6 +3529,7 @@ TEXT vg_mldsa65_pk_tr_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa87_pk_tr_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -3632,6 +3637,7 @@ TEXT vg_mldsa87_pk_tr_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa44_pk_tr<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -6491,6 +6497,7 @@ TEXT vg_mldsa44_sign_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa65_sign_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -6549,6 +6556,7 @@ TEXT vg_mldsa65_sign_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa87_sign_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -6607,6 +6615,7 @@ TEXT vg_mldsa87_sign_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa44_sign_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -6665,6 +6674,7 @@ TEXT vg_mldsa44_sign_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa65_sign_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -6723,6 +6733,7 @@ TEXT vg_mldsa65_sign_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa87_sign_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -6781,6 +6792,7 @@ TEXT vg_mldsa87_sign_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa44_sign_avx2<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -7499,6 +7511,7 @@ L21:
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa65_sign_message_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -7677,6 +7690,7 @@ L21:
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa87_sign_message_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -7855,6 +7869,7 @@ L21:
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa44_sign_message_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -8033,6 +8048,7 @@ L21:
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa65_sign_message_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -8211,6 +8227,7 @@ L21:
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa87_sign_message_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -8389,6 +8406,7 @@ L21:
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa44_sign_message_avx2<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -10465,6 +10483,7 @@ TEXT vg_mldsa44_verify_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa65_verify_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -10549,6 +10568,7 @@ TEXT vg_mldsa65_verify_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa87_verify_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -10633,6 +10653,7 @@ TEXT vg_mldsa87_verify_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa44_verify_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -10717,6 +10738,7 @@ TEXT vg_mldsa44_verify_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa65_verify_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -10801,6 +10823,7 @@ TEXT vg_mldsa65_verify_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa87_verify_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -10885,6 +10908,7 @@ TEXT vg_mldsa87_verify_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa44_verify_avx2<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -11836,6 +11860,7 @@ TEXT vg_mldsa44_verify_message_cached_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa65_verify_message_cached_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -11929,6 +11954,7 @@ TEXT vg_mldsa65_verify_message_cached_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa87_verify_message_cached_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -12022,6 +12048,7 @@ TEXT vg_mldsa87_verify_message_cached_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa44_verify_message_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -12115,6 +12142,7 @@ TEXT vg_mldsa44_verify_message_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa65_verify_message_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -12208,6 +12236,7 @@ TEXT vg_mldsa65_verify_message_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa87_verify_message_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
@@ -12301,6 +12330,7 @@ TEXT vg_mldsa87_verify_message_prepared_avx512<>(SB), NOSPLIT|NOFRAME, $0-0
 	BYTE $0x45; BYTE $0x31; BYTE $0xc0	// xor r8d, r8d
 	BYTE $0x45; BYTE $0x31; BYTE $0xc9	// xor r9d, r9d
 	BYTE $0x45; BYTE $0x31; BYTE $0xd2	// xor r10d, r10d
+	BYTE $0xc5; BYTE $0xf4; BYTE $0x47; BYTE $0xc9	// kxorw k1, k1, k1
 	RET
 
 TEXT vg_mldsa44_verify_message_cached_avx2<>(SB), NOSPLIT|NOFRAME, $0-0
