@@ -30,6 +30,10 @@ type decapsulationKey[E encapsulationKey] interface {
 }
 
 func TestRoundTrip(t *testing.T) {
+	cryptotest.TestAllImplementations(t, "mlkem", testRoundTripAll)
+}
+
+func testRoundTripAll(t *testing.T) {
 	t.Run("768", func(t *testing.T) {
 		testRoundTrip(t, GenerateKey768, NewEncapsulationKey768, NewDecapsulationKey768)
 	})
@@ -170,6 +174,10 @@ func TestSharedKeyCapacity(t *testing.T) {
 }
 
 func TestBadLengths(t *testing.T) {
+	cryptotest.TestAllImplementations(t, "mlkem", testBadLengthsAll)
+}
+
+func testBadLengthsAll(t *testing.T) {
 	t.Run("768", func(t *testing.T) {
 		testBadLengths(t, GenerateKey768, NewEncapsulationKey768, NewDecapsulationKey768)
 	})
@@ -236,6 +244,10 @@ var millionFlag = flag.Bool("million", false, "run the million vector test")
 // TestAccumulated accumulates 10k (or 100, or 1M) random vectors and checks the
 // hash of the result, to avoid checking in 150MB of test vectors.
 func TestAccumulated(t *testing.T) {
+	cryptotest.TestAllImplementations(t, "mlkem", testAccumulated)
+}
+
+func testAccumulated(t *testing.T) {
 	n := 10000
 	expected := "8a518cc63da366322a8e7a818c7a0d63483cb3528d34a4cf42f35d5ad73f22fc"
 	if testing.Short() {

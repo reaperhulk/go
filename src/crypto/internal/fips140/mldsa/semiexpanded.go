@@ -119,6 +119,9 @@ func TestingOnlyNewPrivateKeyFromSemiExpanded(sk []byte) (*PrivateKey, error) {
 }
 
 func TestingOnlyPrivateKeySemiExpandedBytes(priv *PrivateKey) []byte {
+	if sk, ok := vgSemiExpandedBytes(priv); ok {
+		return sk
+	}
 	k, l, η := priv.pub.p.k, priv.pub.p.l, priv.pub.p.η
 	sk := make([]byte, 0, semiExpandedPrivKeySize(priv.pub.p))
 	sk = append(sk, priv.pub.raw[:32]...) // ρ

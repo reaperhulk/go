@@ -49,7 +49,17 @@ var replacements = map[string]string{
 	"generateKey":            "generateKey1024",
 
 	"kemKeyGen": "kemKeyGen1024",
-	"kemPCT":    "kemPCT1024",
+
+	"vgDecapsulationKey768":      "vgDecapsulationKey1024",
+	"vgEncapsulationKey768":      "vgEncapsulationKey1024",
+	"vgEncapsulationKeyOf768":    "vgEncapsulationKeyOf1024",
+	"vgExpandedBytes768":         "vgExpandedBytes1024",
+	"vgEncapsulationKeyBytes768": "vgEncapsulationKeyBytes1024",
+	"vgNewEncapsulationKey768":   "vgNewEncapsulationKey1024",
+	"vgKemKeyGen768":             "vgKemKeyGen1024",
+	"vgKemEncaps768":             "vgKemEncaps1024",
+	"vgKemDecaps768":             "vgKemDecaps1024",
+	"kemPCT":                     "kemPCT1024",
 
 	"encodingSize4":             "encodingSize5",
 	"encodingSize10":            "encodingSize11",

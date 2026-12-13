@@ -255,6 +255,14 @@ func TestACVPRejectionKATs(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			seed := fromHex(tc.seed)
+			if strings.Contains(t.Name(), "/Path/") {
+				// Generate the key while the hook is set, so that it is in
+				// the generic code's form, whose rejection paths these test.
+				testingOnlyRejectionReason = func(string) {}
+				t.Cleanup(func() {
+					testingOnlyRejectionReason = nil
+				})
+			}
 			priv, err := tc.newPrivateKey(seed)
 			if err != nil {
 				t.Fatalf("NewPrivateKey: %v", err)

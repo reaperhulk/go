@@ -9,6 +9,7 @@ package mldsa_test
 import (
 	"bytes"
 	"crypto"
+	"crypto/internal/cryptotest"
 	"crypto/internal/cryptotest/wycheproof"
 	internalmldsa "crypto/internal/fips140/mldsa"
 	"crypto/mldsa"
@@ -19,6 +20,10 @@ import (
 // TestVerifyWycheproof test signature verification using the public
 // mldsa API.
 func TestVerifyWycheproof(t *testing.T) {
+	cryptotest.TestAllImplementations(t, "mldsa", testVerifyWycheproofAll)
+}
+
+func testVerifyWycheproofAll(t *testing.T) {
 	for _, file := range []string{
 		"mldsa_44_verify_test.json",
 		"mldsa_65_verify_test.json",
@@ -75,6 +80,10 @@ func TestVerifyWycheproof(t *testing.T) {
 //
 // It covers deterministic signature creation with and without pre-hashed mu.
 func TestSignSeedWycheproof(t *testing.T) {
+	cryptotest.TestAllImplementations(t, "mldsa", testSignSeedWycheproofAll)
+}
+
+func testSignSeedWycheproofAll(t *testing.T) {
 	// We don't include the mldsa_*_sign_noseed_test.json test vector files.
 	// Semi-expanded keys are not supported with the public API.
 	for _, file := range []string{
@@ -193,6 +202,10 @@ func runSignTest(t *testing.T, priv *mldsa.PrivateKey, tv wycheproof.MlDsaSignTe
 //
 // It covers randomized signature creation with and without pre-hashed mu.
 func TestMLDSASignSeedRandomizedWycheproof(t *testing.T) {
+	cryptotest.TestAllImplementations(t, "mldsa", testMLDSASignSeedRandomizedWycheproofAll)
+}
+
+func testMLDSASignSeedRandomizedWycheproofAll(t *testing.T) {
 	for _, file := range []string{
 		"mldsa_44_sign_seed_test.json",
 		"mldsa_65_sign_seed_test.json",
@@ -314,6 +327,10 @@ func runRandomizedSignTest(t *testing.T, priv *internalmldsa.PrivateKey, tv wych
 // We don't perform further signature signing operations as this is covered
 // by the seed-form TestSignSeedWycheproof.
 func TestMLDSANoSeedWycheproof(t *testing.T) {
+	cryptotest.TestAllImplementations(t, "mldsa", testMLDSANoSeedWycheproofAll)
+}
+
+func testMLDSANoSeedWycheproofAll(t *testing.T) {
 	for _, file := range []string{
 		"mldsa_44_sign_noseed_test.json",
 		"mldsa_65_sign_noseed_test.json",

@@ -81,6 +81,11 @@ type DecapsulationKey768 struct {
 
 	encryptionKey
 	decryptionKey
+
+	// vg is the key in the form the verified assembly takes, if vg.ok: the
+	// keys generated where it is available, whose encryptionKey and
+	// decryptionKey are then left zero.
+	vg vgDecapsulationKey768
 }
 
 // Bytes returns the decapsulation key as a 64-byte seed in the "d || z" form.
@@ -99,6 +104,9 @@ func (dk *DecapsulationKey768) Bytes() []byte {
 // This should only be used for ACVP testing. For all other purposes prefer
 // the Bytes method that returns the (much smaller) seed.
 func TestingOnlyExpandedBytes768(dk *DecapsulationKey768) []byte {
+	if b, ok := vgExpandedBytes768(dk); ok {
+		return b
+	}
 	b := make([]byte, 0, decapsulationKeySize768)
 
 	// ByteEncode₁₂(s)
@@ -122,6 +130,9 @@ func TestingOnlyExpandedBytes768(dk *DecapsulationKey768) []byte {
 // EncapsulationKey returns the public encapsulation key necessary to produce
 // ciphertexts.
 func (dk *DecapsulationKey768) EncapsulationKey() *EncapsulationKey768 {
+	if ek := vgEncapsulationKeyOf768(dk); ek != nil {
+		return ek
+	}
 	return &EncapsulationKey768{
 		ρ:             dk.ρ,
 		h:             dk.h,
@@ -135,6 +146,10 @@ type EncapsulationKey768 struct {
 	ρ [32]byte // sampleNTT seed for A
 	h [32]byte // H(ek)
 	encryptionKey
+
+	// vg is the key in the form the verified assembly takes, if vg.ok: then
+	// encryptionKey is left zero.
+	vg vgEncapsulationKey768
 }
 
 // Bytes returns the encapsulation key as a byte slice.
@@ -145,6 +160,9 @@ func (ek *EncapsulationKey768) Bytes() []byte {
 }
 
 func (ek *EncapsulationKey768) bytes(b []byte) []byte {
+	if b, ok := vgEncapsulationKeyBytes768(ek, b); ok {
+		return b
+	}
 	for i := range ek.t {
 		b = polyByteEncode(b, ek.t[i])
 	}
@@ -234,7 +252,9 @@ func TestingOnlyNewDecapsulationKey768(b []byte) (*DecapsulationKey768, error) {
 		b = b[encodingSize12:]
 	}
 
-	ek, err := NewEncapsulationKey768(b[:EncapsulationKeySize768])
+	// The expanded key is decapsulated by the code in this file, which takes
+	// the encryption key as parseEK expands it.
+	ek, err := parseEK(&EncapsulationKey768{}, b[:EncapsulationKeySize768])
 	if err != nil {
 		return nil, err
 	}
@@ -265,6 +285,10 @@ func TestingOnlyNewDecapsulationKey768(b []byte) (*DecapsulationKey768, error) {
 // K-PKE.KeyGen according to FIPS 203, Algorithm 13. The two are merged to save
 // copies and allocations.
 func kemKeyGen(dk *DecapsulationKey768, d, z *[32]byte) {
+	if vgKemKeyGen768(dk, d, z) {
+		return
+	}
+
 	dk.d = *d
 	dk.z = *z
 
@@ -362,6 +386,9 @@ func (ek *EncapsulationKey768) EncapsulateInternal(m *[32]byte) (sharedKey, ciph
 //
 // It implements ML-KEM.Encaps_internal according to FIPS 203, Algorithm 17.
 func kemEncaps(cc *[CiphertextSize768]byte, ek *EncapsulationKey768, m *[messageSize]byte) (K, c []byte) {
+	if K, ok := vgKemEncaps768(cc, ek, m); ok {
+		return K, cc[:]
+	}
 	g := sha3.New512()
 	g.Write(m[:])
 	g.Write(ek.h[:])
@@ -375,6 +402,9 @@ func kemEncaps(cc *[CiphertextSize768]byte, ek *EncapsulationKey768, m *[message
 // If the encapsulation key is not valid, NewEncapsulationKey768 returns an error.
 func NewEncapsulationKey768(encapsulationKey []byte) (*EncapsulationKey768, error) {
 	// The actual logic is in a separate function to outline this allocation.
+	if ek, err, ok := vgNewEncapsulationKey768(encapsulationKey); ok {
+		return ek, err
+	}
 	ek := &EncapsulationKey768{}
 	return parseEK(ek, encapsulationKey)
 }
@@ -479,6 +509,18 @@ var testingOnlyRejectionOutcome func(int)
 // It implements ML-KEM.Decaps_internal according to FIPS 203, Algorithm 18.
 func kemDecaps(dk *DecapsulationKey768, c *[CiphertextSize768]byte) (K []byte) {
 	fips140.RecordApproved()
+	if K, ok := vgKemDecaps768(dk, c); ok {
+		if testingOnlyRejectionOutcome != nil {
+			// The verified code returns J(z ‖ c) on the rejection path.
+			J := sha3.NewShake256()
+			J.Write(dk.z[:])
+			J.Write(c[:])
+			var Kr [SharedKeySize]byte
+			J.Read(Kr[:])
+			testingOnlyRejectionOutcome(1 - subtle.ConstantTimeCompare(K, Kr[:]))
+		}
+		return K
+	}
 	m := pkeDecrypt(&dk.decryptionKey, c)
 	g := sha3.New512()
 	g.Write(m[:])

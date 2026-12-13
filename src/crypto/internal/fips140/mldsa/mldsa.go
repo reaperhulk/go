@@ -63,6 +63,11 @@ type PrivateKey struct {
 	s2   [maxK]nttElement
 	t0   [maxK]nttElement
 	k    [32]byte
+
+	// vg is the key in the form the verified assembly takes, if vg.ok: the
+	// keys generated where it is available, whose a, s1, s2, t0 and k are then
+	// left zero.
+	vg vgPrivateKey
 }
 
 func (priv *PrivateKey) Equal(x *PrivateKey) bool {
@@ -172,6 +177,9 @@ func newPrivateKey(seed *[32]byte, p parameters) *PrivateKey {
 	k, l := p.k, p.l
 
 	priv := &PrivateKey{pub: PublicKey{p: p}}
+	if vgNewPrivateKey(priv, seed) {
+		return priv
+	}
 	priv.seed = *seed
 
 	ξ := sha3.NewShake256()
@@ -453,6 +461,9 @@ func computeMessageHash(tr []byte, msg []byte, context string) ([64]byte, error)
 }
 
 func signInternal(priv *PrivateKey, μ *[64]byte, random *[32]byte) []byte {
+	if sig, ok := vgSign(priv, μ, random); ok {
+		return sig
+	}
 	p, k, l := priv.pub.p, priv.pub.p.k, priv.pub.p.l
 	A, s1, s2, t0 := priv.a[:k*l], priv.s1[:l], priv.s2[:k], priv.t0[:k]
 
@@ -690,6 +701,9 @@ func VerifyExternalMu(pub *PublicKey, μ []byte, sig []byte) error {
 }
 
 func verifyInternal(pub *PublicKey, μ *[64]byte, sig []byte) error {
+	if err, ok := vgVerify(pub, μ, sig); ok {
+		return err
+	}
 	p, k, l := pub.p, pub.p.k, pub.p.l
 
 	β := p.τ * p.η

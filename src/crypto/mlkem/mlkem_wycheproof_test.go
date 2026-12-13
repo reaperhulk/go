@@ -6,6 +6,7 @@ package mlkem_test
 
 import (
 	"bytes"
+	"crypto/internal/cryptotest"
 	"crypto/internal/cryptotest/wycheproof"
 	"crypto/internal/fips140/mlkem"
 	. "crypto/mlkem"
@@ -14,6 +15,10 @@ import (
 )
 
 func TestKeyGenWycheproof(t *testing.T) {
+	cryptotest.TestAllImplementations(t, "mlkem", testKeyGenWycheproof)
+}
+
+func testKeyGenWycheproof(t *testing.T) {
 	for _, file := range []string{
 		// mlkem_512_keygen_seed_test omitted - no ML-KEM 512 support.
 		"mlkem_768_keygen_seed_test.json",
@@ -115,6 +120,10 @@ func runKeyGenTest(t *testing.T, paramSet wycheproof.MLKEMKeyGenTestGroupParamet
 }
 
 func TestMLKEMEncapsWycheproof(t *testing.T) {
+	cryptotest.TestAllImplementations(t, "mlkem", testMLKEMEncapsWycheproof)
+}
+
+func testMLKEMEncapsWycheproof(t *testing.T) {
 	for _, file := range []string{
 		// mlkem_512_encaps_test omitted - no ML-KEM 512 support.
 		"mlkem_768_encaps_test.json",
@@ -208,6 +217,10 @@ func runEncapsTest(t *testing.T, paramSet wycheproof.MLKEMEncapsTestGroupParamet
 }
 
 func TestMLKEMDecapsWycheproof(t *testing.T) {
+	cryptotest.TestAllImplementations(t, "mlkem", testMLKEMDecapsWycheproof)
+}
+
+func testMLKEMDecapsWycheproof(t *testing.T) {
 	for _, file := range []string{
 		// mlkem_512_test omitted - no ML-KEM 512 support.
 		"mlkem_768_test.json",
@@ -318,6 +331,10 @@ func runDecapsTest(t *testing.T, paramSet wycheproof.MLKEMTestGroupParameterSet,
 }
 
 func TestMLKEMSemiExpandedDecapsWycheproof(t *testing.T) {
+	cryptotest.TestAllImplementations(t, "mlkem", testMLKEMSemiExpandedDecapsWycheproof)
+}
+
+func testMLKEMSemiExpandedDecapsWycheproof(t *testing.T) {
 	for _, file := range []string{
 		// mlkem_512_semi_expanded_decaps_test omitted - no ML-KEM 512 support.
 		"mlkem_768_semi_expanded_decaps_test.json",

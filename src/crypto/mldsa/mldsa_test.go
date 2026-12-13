@@ -34,6 +34,10 @@ var sixtyMillionFlag = flag.Bool("60million", false, "run 60M-iterations accumul
 //
 // If setting -60million, remember to also set -timeout 0.
 func TestAccumulated(t *testing.T) {
+	cryptotest.TestAllImplementations(t, "mldsa", testAccumulatedAll)
+}
+
+func testAccumulatedAll(t *testing.T) {
 	t.Run("ML-DSA-44/100", func(t *testing.T) {
 		testAccumulated(t, MLDSA44(), 100,
 			"d51148e1f9f4fa1a723a6cf42e25f2a99eb5c1b378b3d2dbbd561b1203beeae4")
@@ -222,6 +226,10 @@ type fakeSignerOpts struct{ h crypto.Hash }
 func (f fakeSignerOpts) HashFunc() crypto.Hash { return f.h }
 
 func TestSign(t *testing.T) {
+	cryptotest.TestAllImplementations(t, "mldsa", testSignAll)
+}
+
+func testSignAll(t *testing.T) {
 	testAllParameters(t, func(t *testing.T, params Parameters) {
 		sk, err := GenerateKey(params)
 		if err != nil {
@@ -352,6 +360,10 @@ func TestSign(t *testing.T) {
 }
 
 func TestExternalMu(t *testing.T) {
+	cryptotest.TestAllImplementations(t, "mldsa", testExternalMuAll)
+}
+
+func testExternalMuAll(t *testing.T) {
 	testAllParameters(t, func(t *testing.T, params Parameters) {
 		sk, err := GenerateKey(params)
 		if err != nil {
