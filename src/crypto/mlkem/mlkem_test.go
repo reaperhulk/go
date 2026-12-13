@@ -309,6 +309,7 @@ func TestAllocations(t *testing.T) {
 	// We allocate
 	//
 	//   - the DecapsulationKey768 structs (k and kk) and their inner structs
+	//   - the expanded forms of the decapsulation keys
 	//   - the EncapsulationKey768 struct and its inner struct
 	//   - the seed, encapsulation key, shared key (twice), and ciphertext
 	//     byte slices
@@ -317,7 +318,7 @@ func TestAllocations(t *testing.T) {
 	// slices are returned to the caller.
 	//
 	// Still, check we are not slipping more allocations in.
-	var expected float64 = 10
+	var expected float64 = 11
 	if fips140.Enabled() {
 		// The PCT does an encapsulation/decapsulation cycle, which allocates
 		// the shared key slices and the ciphertext.

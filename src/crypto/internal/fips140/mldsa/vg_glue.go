@@ -18,19 +18,19 @@ import (
 
 // vgPrivateKey is a private key prepared for the verified code's signing
 // (MLDSA44PrepareSigningKeyAuto and the like), which begins with the FIPS 204
-// encoding of the private key. ok is whether it holds one.
+// encoding of the private key. Its size is ML-DSA-87's.
 type vgPrivateKey struct {
-	ok bool
 	sk [28448]byte
 }
 
 // vgNewPrivateKey generates priv from seed with the verified code, and reports
-// whether it did. It leaves priv unchanged if it did not.
+// whether it did. It leaves priv.vg nil if it did not.
 func vgNewPrivateKey(priv *PrivateKey, seed *[32]byte) bool {
 	if testingOnlyRejectionReason != nil {
 		// The test of the generic code's rejection paths signs with its keys.
 		return false
 	}
+	priv.vg = new(vgPrivateKey)
 	var ok bool
 	switch priv.pub.p {
 	case params44:
@@ -40,16 +40,17 @@ func vgNewPrivateKey(priv *PrivateKey, seed *[32]byte) bool {
 	case params87:
 		ok = vgNewPrivateKey87(priv, seed)
 	}
-	if ok {
-		priv.seed = *seed
-		priv.vg.ok = true
+	if !ok {
+		priv.vg = nil
+		return false
 	}
-	return ok
+	priv.seed = *seed
+	return true
 }
 
 // vgSign signs μ with priv with the verified code, if priv is in its form.
 func vgSign(priv *PrivateKey, μ *[64]byte, random *[32]byte) ([]byte, bool) {
-	if !priv.vg.ok {
+	if priv.vg == nil {
 		return nil, false
 	}
 	switch priv.pub.p {
@@ -89,7 +90,7 @@ var errInvalidSignature = errors.New("mldsa: invalid signature")
 // vgSemiExpandedBytes returns the FIPS 204 encoding of priv, if it is in the
 // verified code's form.
 func vgSemiExpandedBytes(priv *PrivateKey) ([]byte, bool) {
-	if !priv.vg.ok {
+	if priv.vg == nil {
 		return nil, false
 	}
 	b := make([]byte, semiExpandedPrivKeySize(priv.pub.p))

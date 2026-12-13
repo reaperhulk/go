@@ -54,7 +54,7 @@ func TestingOnlyNewPrivateKeyFromSemiExpanded(sk []byte) (*PrivateKey, error) {
 		return nil, err
 	}
 
-	priv := &PrivateKey{pub: PublicKey{p: p}}
+	priv := &PrivateKey{pub: PublicKey{p: p}, expandedKey: new(expandedKey)}
 	priv.k = K
 	priv.pub.tr = tr
 	A := priv.a[:k*l]

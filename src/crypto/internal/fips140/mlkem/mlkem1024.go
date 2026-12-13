@@ -20,13 +20,12 @@ type DecapsulationKey1024 struct {
 	ρ [32]byte // sampleNTT seed for A, stored for the encapsulation key
 	h [32]byte // H(ek), stored for ML-KEM.Decaps_internal
 
-	encryptionKey1024
-	decryptionKey1024
-
-	// vg is the key in the form the verified assembly takes, if vg.ok: the
-	// keys generated where it is available, whose encryptionKey1024 and
-	// decryptionKey1024 are then left zero.
-	vg vgDecapsulationKey1024
+	// Either encryptionKey1024 and decryptionKey1024, the generic code's form of
+	// the key, are set, or vg, the form the verified assembly takes, where it
+	// is available. They are behind pointers, so that only one is allocated.
+	*encryptionKey1024
+	*decryptionKey1024
+	vg *vgDecapsulationKey1024
 }
 
 // Bytes returns the decapsulation key as a 64-byte seed in the "d || z" form.
@@ -86,11 +85,10 @@ func (dk *DecapsulationKey1024) EncapsulationKey() *EncapsulationKey1024 {
 type EncapsulationKey1024 struct {
 	ρ [32]byte // sampleNTT seed for A
 	h [32]byte // H(ek)
-	encryptionKey1024
-
-	// vg is the key in the form the verified assembly takes, if vg.ok: then
-	// encryptionKey1024 is left zero.
-	vg vgEncapsulationKey1024
+	// Either encryptionKey1024, the generic code's form of the key, is set, or
+	// vg, the form the verified assembly takes, where it is available.
+	*encryptionKey1024
+	vg *vgEncapsulationKey1024
 }
 
 // Bytes returns the encapsulation key as a byte slice.
@@ -183,7 +181,7 @@ func TestingOnlyNewDecapsulationKey1024(b []byte) (*DecapsulationKey1024, error)
 		return nil, errors.New("mlkem: invalid NIST decapsulation key length")
 	}
 
-	dk := &DecapsulationKey1024{}
+	dk := &DecapsulationKey1024{decryptionKey1024: new(decryptionKey1024)}
 	for i := range dk.s {
 		var err error
 		dk.s[i], err = polyByteDecode[nttElement](b[:encodingSize12])
@@ -229,6 +227,12 @@ func kemKeyGen1024(dk *DecapsulationKey1024, d, z *[32]byte) {
 	if vgKemKeyGen1024(dk, d, z) {
 		return
 	}
+	keys := new(struct {
+		encryptionKey1024
+		decryptionKey1024
+	})
+	dk.encryptionKey1024 = &keys.encryptionKey1024
+	dk.decryptionKey1024 = &keys.decryptionKey1024
 
 	dk.d = *d
 	dk.z = *z
@@ -335,7 +339,7 @@ func kemEncaps1024(cc *[CiphertextSize1024]byte, ek *EncapsulationKey1024, m *[m
 	g.Write(ek.h[:])
 	G := g.Sum(nil)
 	K, r := G[:SharedKeySize:SharedKeySize], G[SharedKeySize:]
-	c = pkeEncrypt1024(cc, &ek.encryptionKey1024, m, r)
+	c = pkeEncrypt1024(cc, ek.encryptionKey1024, m, r)
 	return K, c
 }
 
@@ -346,8 +350,12 @@ func NewEncapsulationKey1024(encapsulationKey []byte) (*EncapsulationKey1024, er
 	if ek, err, ok := vgNewEncapsulationKey1024(encapsulationKey); ok {
 		return ek, err
 	}
-	ek := &EncapsulationKey1024{}
-	return parseEK1024(ek, encapsulationKey)
+	ek := new(struct {
+		EncapsulationKey1024
+		encryptionKey1024
+	})
+	ek.EncapsulationKey1024.encryptionKey1024 = &ek.encryptionKey1024
+	return parseEK1024(&ek.EncapsulationKey1024, encapsulationKey)
 }
 
 // parseEK1024 parses an encryption key from its encoded form.
@@ -357,6 +365,9 @@ func NewEncapsulationKey1024(encapsulationKey []byte) (*EncapsulationKey1024, er
 func parseEK1024(ek *EncapsulationKey1024, ekPKE []byte) (*EncapsulationKey1024, error) {
 	if len(ekPKE) != EncapsulationKeySize1024 {
 		return nil, errors.New("mlkem: invalid encapsulation key length")
+	}
+	if ek.encryptionKey1024 == nil {
+		ek.encryptionKey1024 = new(encryptionKey1024)
 	}
 
 	h := sha3.New256()
@@ -462,7 +473,7 @@ func kemDecaps1024(dk *DecapsulationKey1024, c *[CiphertextSize1024]byte) (K []b
 		}
 		return K
 	}
-	m := pkeDecrypt1024(&dk.decryptionKey1024, c)
+	m := pkeDecrypt1024(dk.decryptionKey1024, c)
 	g := sha3.New512()
 	g.Write(m[:])
 	g.Write(dk.h[:])
@@ -474,7 +485,7 @@ func kemDecaps1024(dk *DecapsulationKey1024, c *[CiphertextSize1024]byte) (K []b
 	Kout := make([]byte, SharedKeySize)
 	J.Read(Kout)
 	var cc [CiphertextSize1024]byte
-	c1 := pkeEncrypt1024(&cc, &dk.encryptionKey1024, (*[32]byte)(m), r)
+	c1 := pkeEncrypt1024(&cc, dk.encryptionKey1024, (*[32]byte)(m), r)
 
 	if testingOnlyRejectionOutcome1024 != nil {
 		testingOnlyRejectionOutcome1024(subtle.ConstantTimeCompare(c[:], c1))

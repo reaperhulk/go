@@ -138,6 +138,7 @@ func TestAllocations(t *testing.T) {
 	//
 	//   - the PrivateKey (k and kk) structs
 	//   - their temporary inner structs (2x)
+	//   - the expanded forms of those, in which they sign (2x)
 	//   - the public key (pkBytes) and signature (sig) byte slices
 	//   - the Options argument to Sign
 	//
@@ -145,7 +146,7 @@ func TestAllocations(t *testing.T) {
 	// variable-sized, and Options is cast into an interface.
 	//
 	// Still, check we are not slipping more allocations in.
-	var expected float64 = 7
+	var expected float64 = 9
 	if fips140.Enabled() {
 		// The PCT does a sign/verify cycle, which allocates a signature slice.
 		expected += 1

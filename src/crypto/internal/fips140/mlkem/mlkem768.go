@@ -79,13 +79,12 @@ type DecapsulationKey768 struct {
 	ρ [32]byte // sampleNTT seed for A, stored for the encapsulation key
 	h [32]byte // H(ek), stored for ML-KEM.Decaps_internal
 
-	encryptionKey
-	decryptionKey
-
-	// vg is the key in the form the verified assembly takes, if vg.ok: the
-	// keys generated where it is available, whose encryptionKey and
-	// decryptionKey are then left zero.
-	vg vgDecapsulationKey768
+	// Either encryptionKey and decryptionKey, the generic code's form of
+	// the key, are set, or vg, the form the verified assembly takes, where it
+	// is available. They are behind pointers, so that only one is allocated.
+	*encryptionKey
+	*decryptionKey
+	vg *vgDecapsulationKey768
 }
 
 // Bytes returns the decapsulation key as a 64-byte seed in the "d || z" form.
@@ -145,11 +144,10 @@ func (dk *DecapsulationKey768) EncapsulationKey() *EncapsulationKey768 {
 type EncapsulationKey768 struct {
 	ρ [32]byte // sampleNTT seed for A
 	h [32]byte // H(ek)
-	encryptionKey
-
-	// vg is the key in the form the verified assembly takes, if vg.ok: then
-	// encryptionKey is left zero.
-	vg vgEncapsulationKey768
+	// Either encryptionKey, the generic code's form of the key, is set, or
+	// vg, the form the verified assembly takes, where it is available.
+	*encryptionKey
+	vg *vgEncapsulationKey768
 }
 
 // Bytes returns the encapsulation key as a byte slice.
@@ -242,7 +240,7 @@ func TestingOnlyNewDecapsulationKey768(b []byte) (*DecapsulationKey768, error) {
 		return nil, errors.New("mlkem: invalid NIST decapsulation key length")
 	}
 
-	dk := &DecapsulationKey768{}
+	dk := &DecapsulationKey768{decryptionKey: new(decryptionKey)}
 	for i := range dk.s {
 		var err error
 		dk.s[i], err = polyByteDecode[nttElement](b[:encodingSize12])
@@ -288,6 +286,12 @@ func kemKeyGen(dk *DecapsulationKey768, d, z *[32]byte) {
 	if vgKemKeyGen768(dk, d, z) {
 		return
 	}
+	keys := new(struct {
+		encryptionKey
+		decryptionKey
+	})
+	dk.encryptionKey = &keys.encryptionKey
+	dk.decryptionKey = &keys.decryptionKey
 
 	dk.d = *d
 	dk.z = *z
@@ -394,7 +398,7 @@ func kemEncaps(cc *[CiphertextSize768]byte, ek *EncapsulationKey768, m *[message
 	g.Write(ek.h[:])
 	G := g.Sum(nil)
 	K, r := G[:SharedKeySize:SharedKeySize], G[SharedKeySize:]
-	c = pkeEncrypt(cc, &ek.encryptionKey, m, r)
+	c = pkeEncrypt(cc, ek.encryptionKey, m, r)
 	return K, c
 }
 
@@ -405,8 +409,12 @@ func NewEncapsulationKey768(encapsulationKey []byte) (*EncapsulationKey768, erro
 	if ek, err, ok := vgNewEncapsulationKey768(encapsulationKey); ok {
 		return ek, err
 	}
-	ek := &EncapsulationKey768{}
-	return parseEK(ek, encapsulationKey)
+	ek := new(struct {
+		EncapsulationKey768
+		encryptionKey
+	})
+	ek.EncapsulationKey768.encryptionKey = &ek.encryptionKey
+	return parseEK(&ek.EncapsulationKey768, encapsulationKey)
 }
 
 // parseEK parses an encryption key from its encoded form.
@@ -416,6 +424,9 @@ func NewEncapsulationKey768(encapsulationKey []byte) (*EncapsulationKey768, erro
 func parseEK(ek *EncapsulationKey768, ekPKE []byte) (*EncapsulationKey768, error) {
 	if len(ekPKE) != EncapsulationKeySize768 {
 		return nil, errors.New("mlkem: invalid encapsulation key length")
+	}
+	if ek.encryptionKey == nil {
+		ek.encryptionKey = new(encryptionKey)
 	}
 
 	h := sha3.New256()
@@ -521,7 +532,7 @@ func kemDecaps(dk *DecapsulationKey768, c *[CiphertextSize768]byte) (K []byte) {
 		}
 		return K
 	}
-	m := pkeDecrypt(&dk.decryptionKey, c)
+	m := pkeDecrypt(dk.decryptionKey, c)
 	g := sha3.New512()
 	g.Write(m[:])
 	g.Write(dk.h[:])
@@ -533,7 +544,7 @@ func kemDecaps(dk *DecapsulationKey768, c *[CiphertextSize768]byte) (K []byte) {
 	Kout := make([]byte, SharedKeySize)
 	J.Read(Kout)
 	var cc [CiphertextSize768]byte
-	c1 := pkeEncrypt(&cc, &dk.encryptionKey, (*[32]byte)(m), r)
+	c1 := pkeEncrypt(&cc, dk.encryptionKey, (*[32]byte)(m), r)
 
 	if testingOnlyRejectionOutcome != nil {
 		testingOnlyRejectionOutcome(subtle.ConstantTimeCompare(c[:], c1))

@@ -18,16 +18,14 @@ import (
 
 // vgDecapsulationKey768 is a decapsulation key in the form the verified code
 // takes: the FIPS 203 decapsulation key, then the matrix Â, then a flag
-// (MLKEM768KeygenMatrixAuto). ok is whether it holds one.
+// (MLKEM768KeygenMatrixAuto).
 type vgDecapsulationKey768 struct {
-	ok bool
 	dk [vgDecapsulationKeySize768]byte
 }
 
 // vgEncapsulationKey768 is an encoded encapsulation key that passed the
-// modulus check, as the verified code takes it. ok is whether it holds one.
+// modulus check, as the verified code takes it.
 type vgEncapsulationKey768 struct {
-	ok bool
 	ek [EncapsulationKeySize768]byte
 }
 
@@ -41,12 +39,13 @@ const (
 var vgScratch768 = sync.Pool{New: func() any { return new([vgScratchSize768]uint64) }}
 
 // vgKemKeyGen768 generates dk from d and z with the verified code, and reports
-// whether it did. It leaves dk.vg zero if it did not.
+// whether it did. It leaves dk.vg nil if it did not.
 func vgKemKeyGen768(dk *DecapsulationKey768, d, z *[32]byte) bool {
 	var seed [SeedSize]byte
 	copy(seed[:32], d[:])
 	copy(seed[32:], z[:])
 	var ek [EncapsulationKeySize768]byte
+	dk.vg = new(vgDecapsulationKey768)
 	scratch := vgScratch768.Get().(*[vgScratchSize768]uint64)
 	// The flag at the end of dk.vg.dk, zero in a new key, must be zero.
 	r := MLKEM768KeygenMatrixAuto(&seed, &ek, &dk.vg.dk, scratch)
@@ -56,20 +55,20 @@ func vgKemKeyGen768(dk *DecapsulationKey768, d, z *[32]byte) bool {
 		// A SampleNTT reached its bound (probability below 2⁻²⁶¹): the
 		// generic code, which has none, generates the key instead.
 		clear(dk.vg.dk[:])
+		dk.vg = nil
 		return false
 	}
 	dk.d = *d
 	dk.z = *z
 	copy(dk.ρ[:], ek[EncapsulationKeySize768-32:])
 	copy(dk.h[:], dk.vg.dk[decapsulationKeySize768-64:])
-	dk.vg.ok = true
 	return true
 }
 
 // vgExpandedBytes768 returns the FIPS 203 encoding of dk, if the verified code
 // generated it.
 func vgExpandedBytes768(dk *DecapsulationKey768) ([]byte, bool) {
-	if !dk.vg.ok {
+	if dk.vg == nil {
 		return nil, false
 	}
 	b := make([]byte, decapsulationKeySize768)
@@ -80,11 +79,15 @@ func vgExpandedBytes768(dk *DecapsulationKey768) ([]byte, bool) {
 // vgEncapsulationKeyOf768 returns the encapsulation key of dk, if the verified
 // code generated dk, and nil otherwise.
 func vgEncapsulationKeyOf768(dk *DecapsulationKey768) *EncapsulationKey768 {
-	if !dk.vg.ok {
+	if dk.vg == nil {
 		return nil
 	}
-	ek := &EncapsulationKey768{ρ: dk.ρ, h: dk.h}
-	ek.vg.ok = true
+	e := new(struct {
+		EncapsulationKey768
+		vg vgEncapsulationKey768
+	})
+	ek := &e.EncapsulationKey768
+	ek.ρ, ek.h, ek.vg = dk.ρ, dk.h, &e.vg
 	copy(ek.vg.ek[:], dk.vg.dk[decapsulationKeySize768-EncapsulationKeySize768-64:])
 	return ek
 }
@@ -92,7 +95,7 @@ func vgEncapsulationKeyOf768(dk *DecapsulationKey768) *EncapsulationKey768 {
 // vgEncapsulationKeyBytes768 appends the encoding of ek to b, if ek is in the
 // verified code's form.
 func vgEncapsulationKeyBytes768(ek *EncapsulationKey768, b []byte) ([]byte, bool) {
-	if !ek.vg.ok {
+	if ek.vg == nil {
 		return b, false
 	}
 	return append(b, ek.vg.ek[:]...), true
@@ -104,7 +107,12 @@ func vgNewEncapsulationKey768(b []byte) (*EncapsulationKey768, error, bool) {
 	if len(b) != EncapsulationKeySize768 {
 		return nil, errors.New("mlkem: invalid encapsulation key length"), true
 	}
-	ek := &EncapsulationKey768{}
+	e := new(struct {
+		EncapsulationKey768
+		vg vgEncapsulationKey768
+	})
+	ek := &e.EncapsulationKey768
+	ek.vg = &e.vg
 	copy(ek.vg.ek[:], b)
 	if MLKEM768CheckEkAuto(&ek.vg.ek) != 1 {
 		return nil, errors.New("mlkem: invalid polynomial encoding"), true
@@ -113,14 +121,13 @@ func vgNewEncapsulationKey768(b []byte) (*EncapsulationKey768, error, bool) {
 	h.Write(b)
 	h.Sum(ek.h[:0])
 	copy(ek.ρ[:], b[EncapsulationKeySize768-32:])
-	ek.vg.ok = true
 	return ek, nil, true
 }
 
 // vgKemEncaps768 runs ML-KEM.Encaps_internal with the verified code, if ek is
 // in its form, writing the ciphertext to cc.
 func vgKemEncaps768(cc *[CiphertextSize768]byte, ek *EncapsulationKey768, m *[messageSize]byte) ([]byte, bool) {
-	if !ek.vg.ok {
+	if ek.vg == nil {
 		return nil, false
 	}
 	K := make([]byte, SharedKeySize)
@@ -136,7 +143,7 @@ func vgKemEncaps768(cc *[CiphertextSize768]byte, ek *EncapsulationKey768, m *[me
 // vgKemDecaps768 runs ML-KEM.Decaps_internal with the verified code, if the
 // verified code generated dk.
 func vgKemDecaps768(dk *DecapsulationKey768, c *[CiphertextSize768]byte) ([]byte, bool) {
-	if !dk.vg.ok {
+	if dk.vg == nil {
 		return nil, false
 	}
 	K := make([]byte, SharedKeySize)
@@ -151,16 +158,14 @@ func vgKemDecaps768(dk *DecapsulationKey768, c *[CiphertextSize768]byte) ([]byte
 
 // vgDecapsulationKey1024 is a decapsulation key in the form the verified code
 // takes: the FIPS 203 decapsulation key, then the matrix Â, then a flag
-// (MLKEM1024KeygenMatrixAuto). ok is whether it holds one.
+// (MLKEM1024KeygenMatrixAuto).
 type vgDecapsulationKey1024 struct {
-	ok bool
 	dk [vgDecapsulationKeySize1024]byte
 }
 
 // vgEncapsulationKey1024 is an encoded encapsulation key that passed the
-// modulus check, as the verified code takes it. ok is whether it holds one.
+// modulus check, as the verified code takes it.
 type vgEncapsulationKey1024 struct {
-	ok bool
 	ek [EncapsulationKeySize1024]byte
 }
 
@@ -174,12 +179,13 @@ const (
 var vgScratch1024 = sync.Pool{New: func() any { return new([vgScratchSize1024]uint64) }}
 
 // vgKemKeyGen1024 generates dk from d and z with the verified code, and reports
-// whether it did. It leaves dk.vg zero if it did not.
+// whether it did. It leaves dk.vg nil if it did not.
 func vgKemKeyGen1024(dk *DecapsulationKey1024, d, z *[32]byte) bool {
 	var seed [SeedSize]byte
 	copy(seed[:32], d[:])
 	copy(seed[32:], z[:])
 	var ek [EncapsulationKeySize1024]byte
+	dk.vg = new(vgDecapsulationKey1024)
 	scratch := vgScratch1024.Get().(*[vgScratchSize1024]uint64)
 	// The flag at the end of dk.vg.dk, zero in a new key, must be zero.
 	r := MLKEM1024KeygenMatrixAuto(&seed, &ek, &dk.vg.dk, scratch)
@@ -189,20 +195,20 @@ func vgKemKeyGen1024(dk *DecapsulationKey1024, d, z *[32]byte) bool {
 		// A SampleNTT reached its bound (probability below 2⁻²⁶¹): the
 		// generic code, which has none, generates the key instead.
 		clear(dk.vg.dk[:])
+		dk.vg = nil
 		return false
 	}
 	dk.d = *d
 	dk.z = *z
 	copy(dk.ρ[:], ek[EncapsulationKeySize1024-32:])
 	copy(dk.h[:], dk.vg.dk[decapsulationKeySize1024-64:])
-	dk.vg.ok = true
 	return true
 }
 
 // vgExpandedBytes1024 returns the FIPS 203 encoding of dk, if the verified code
 // generated it.
 func vgExpandedBytes1024(dk *DecapsulationKey1024) ([]byte, bool) {
-	if !dk.vg.ok {
+	if dk.vg == nil {
 		return nil, false
 	}
 	b := make([]byte, decapsulationKeySize1024)
@@ -213,11 +219,15 @@ func vgExpandedBytes1024(dk *DecapsulationKey1024) ([]byte, bool) {
 // vgEncapsulationKeyOf1024 returns the encapsulation key of dk, if the verified
 // code generated dk, and nil otherwise.
 func vgEncapsulationKeyOf1024(dk *DecapsulationKey1024) *EncapsulationKey1024 {
-	if !dk.vg.ok {
+	if dk.vg == nil {
 		return nil
 	}
-	ek := &EncapsulationKey1024{ρ: dk.ρ, h: dk.h}
-	ek.vg.ok = true
+	e := new(struct {
+		EncapsulationKey1024
+		vg vgEncapsulationKey1024
+	})
+	ek := &e.EncapsulationKey1024
+	ek.ρ, ek.h, ek.vg = dk.ρ, dk.h, &e.vg
 	copy(ek.vg.ek[:], dk.vg.dk[decapsulationKeySize1024-EncapsulationKeySize1024-64:])
 	return ek
 }
@@ -225,7 +235,7 @@ func vgEncapsulationKeyOf1024(dk *DecapsulationKey1024) *EncapsulationKey1024 {
 // vgEncapsulationKeyBytes1024 appends the encoding of ek to b, if ek is in the
 // verified code's form.
 func vgEncapsulationKeyBytes1024(ek *EncapsulationKey1024, b []byte) ([]byte, bool) {
-	if !ek.vg.ok {
+	if ek.vg == nil {
 		return b, false
 	}
 	return append(b, ek.vg.ek[:]...), true
@@ -237,7 +247,12 @@ func vgNewEncapsulationKey1024(b []byte) (*EncapsulationKey1024, error, bool) {
 	if len(b) != EncapsulationKeySize1024 {
 		return nil, errors.New("mlkem: invalid encapsulation key length"), true
 	}
-	ek := &EncapsulationKey1024{}
+	e := new(struct {
+		EncapsulationKey1024
+		vg vgEncapsulationKey1024
+	})
+	ek := &e.EncapsulationKey1024
+	ek.vg = &e.vg
 	copy(ek.vg.ek[:], b)
 	if MLKEM1024CheckEkAuto(&ek.vg.ek) != 1 {
 		return nil, errors.New("mlkem: invalid polynomial encoding"), true
@@ -246,14 +261,13 @@ func vgNewEncapsulationKey1024(b []byte) (*EncapsulationKey1024, error, bool) {
 	h.Write(b)
 	h.Sum(ek.h[:0])
 	copy(ek.ρ[:], b[EncapsulationKeySize1024-32:])
-	ek.vg.ok = true
 	return ek, nil, true
 }
 
 // vgKemEncaps1024 runs ML-KEM.Encaps_internal with the verified code, if ek is
 // in its form, writing the ciphertext to cc.
 func vgKemEncaps1024(cc *[CiphertextSize1024]byte, ek *EncapsulationKey1024, m *[messageSize]byte) ([]byte, bool) {
-	if !ek.vg.ok {
+	if ek.vg == nil {
 		return nil, false
 	}
 	K := make([]byte, SharedKeySize)
@@ -269,7 +283,7 @@ func vgKemEncaps1024(cc *[CiphertextSize1024]byte, ek *EncapsulationKey1024, m *
 // vgKemDecaps1024 runs ML-KEM.Decaps_internal with the verified code, if the
 // verified code generated dk.
 func vgKemDecaps1024(dk *DecapsulationKey1024, c *[CiphertextSize1024]byte) ([]byte, bool) {
-	if !dk.vg.ok {
+	if dk.vg == nil {
 		return nil, false
 	}
 	K := make([]byte, SharedKeySize)

@@ -58,16 +58,22 @@ const maxPubKeySize = PublicKeySize87
 type PrivateKey struct {
 	seed [32]byte
 	pub  PublicKey
-	a    [maxK * maxL]nttElement
-	s1   [maxL]nttElement
-	s2   [maxK]nttElement
-	t0   [maxK]nttElement
 	k    [32]byte
 
-	// vg is the key in the form the verified assembly takes, if vg.ok: the
-	// keys generated where it is available, whose a, s1, s2, t0 and k are then
-	// left zero.
-	vg vgPrivateKey
+	// Exactly one of expandedKey and vg is set. The key is in the form the
+	// verified assembly takes, vg, where it is available (and k is then
+	// zero), and in the generic code's otherwise. Both are behind pointers,
+	// so that PrivateKey is small to copy.
+	*expandedKey
+	vg *vgPrivateKey
+}
+
+// expandedKey is the private key as the generic code signs with it.
+type expandedKey struct {
+	a  [maxK * maxL]nttElement
+	s1 [maxL]nttElement
+	s2 [maxK]nttElement
+	t0 [maxK]nttElement
 }
 
 func (priv *PrivateKey) Equal(x *PrivateKey) bool {
@@ -181,6 +187,7 @@ func newPrivateKey(seed *[32]byte, p parameters) *PrivateKey {
 		return priv
 	}
 	priv.seed = *seed
+	priv.expandedKey = new(expandedKey)
 
 	ξ := sha3.NewShake256()
 	ξ.Write(seed[:])
